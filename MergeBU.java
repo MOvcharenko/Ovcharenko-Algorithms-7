@@ -1,5 +1,6 @@
 
-public class MergeBU {
+@SuppressWarnings("rawtypes")
+public class MergeBU extends Sort {
     
     private static Comparable[] aux;  // Auxiliary array for merges
     
@@ -7,7 +8,8 @@ public class MergeBU {
      * Sorts the array using bottom-up merge sort
      * @param a the array to be sorted
      */
-    public static void sort(Comparable[] a) {
+    @Override
+    public void sort(Comparable[] a) {
         // Do lg N passes of pairwise merges
         int N = a.length;
         aux = new Comparable[N];
@@ -55,52 +57,5 @@ public class MergeBU {
                 a[k] = aux[i++];
             }
         }
-    }
-    
-    /**
-     * Compares two Comparable items
-     * @param v first item
-     * @param w second item
-     * @return true if v < w, false otherwise
-     */
-    private static boolean less(Comparable v, Comparable w) {
-        return v.compareTo(w) < 0;
-    }
-    
-    /**
-     * Exchanges two elements in an array
-     * @param a the array
-     * @param i index of first element
-     * @param j index of second element
-     */
-    private static void exch(Comparable[] a, int i, int j) {
-        Comparable t = a[i];
-        a[i] = a[j];
-        a[j] = t;
-    }
-    
-    /**
-     * Prints the array on a single line
-     * @param a the array to print
-     */
-    public static void show(Comparable[] a) {
-        for (int i = 0; i < a.length; i++) {
-            System.out.print(a[i] + " ");
-        }
-        System.out.println();
-    }
-    
-    /**
-     * Tests whether the array entries are in sorted order
-     * @param a the array to test
-     * @return true if sorted, false otherwise
-     */
-    public static boolean isSorted(Comparable[] a) {
-        for (int i = 1; i < a.length; i++) {
-            if (less(a[i], a[i - 1])) {
-                return false;
-            }
-        }
-        return true;
     }
 }
