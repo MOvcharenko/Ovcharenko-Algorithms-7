@@ -1,5 +1,7 @@
 @SuppressWarnings("rawtypes")
 public abstract class Sort {
+    // Counter for critical operations (comparisons)
+    protected long operationCount = 0;
 
     /**
      * Compares two Comparable items
@@ -54,4 +56,26 @@ public abstract class Sort {
      * @param a the array to be sorted
      */
     public abstract void sort(Comparable[] a);
+
+    /**
+     * Resets the operation counter
+     */
+    public void resetCounter() {
+        operationCount = 0;
+    }
+    
+    /**
+     * Gets the current operation count
+     * @return number of critical operations performed
+     */
+    public long getOperationCount() {
+        return operationCount;
+    }
+    
+    /**
+     * Increments the operation counter
+     */
+    protected void incrementCounter() {
+        operationCount++;
+    }
 }

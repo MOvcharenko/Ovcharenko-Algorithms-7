@@ -4,10 +4,9 @@
  * Course: SDT 202 Design and Analysis of Data Structures and Algorithms
  * Due Date: 31st of March
  * Time Spent: 5 hours
- * Description: Client program to measure and compare the running time of
- * four sorting implementations: Merge (top-down), MergeBU (bottom-up), 
- * Heap, and Quick for different input sizes. Runs multiple trials and 
- * averages results. Generates data for plotting performance comparison graphs.
+ * Description: Measures both execution time AND operation counts (comparisons)
+ * for four sorting algorithms. Runs multiple trials and averages results.
+ * Generates separate CSV files for time and operations data.
  * AI Tools: No AI code generation tools were used
  */
 
@@ -15,254 +14,318 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Random;
-
+ 
 public class Client {
     
     // Number of trials for averaging
     private static final int NUM_TRIALS = 5;
     
     /**
-     * Main method to run performance tests
-     * @param args command line arguments (not used)
+     * Main method to run comprehensive analysis
      */
     public static void main(String[] args) {
         System.out.println("========================================================================");
-        System.out.println("           SORTING ALGORITHM PERFORMANCE COMPARISON");
+        System.out.println("      COMPREHENSIVE SORTING ALGORITHM ANALYSIS");
+        System.out.println("       (Time Measurement + Operation Counting)");
         System.out.println("========================================================================");
         System.out.println();
-
+ 
         // Warm up the JVM
         warmupJVM();
         
-        // Run basic correctness tests first
+        // Run correctness tests
         runCorrectnessTests();
         
-        // Run performance comparison and generate CSV data in one pass
-        runPerformanceTestsAndGenerateCSV();
+        // Run comprehensive analysis (time + operations)
+        runComprehensiveAnalysis();
         
         System.out.println("\n========================================================================");
         System.out.println("           ALL TESTS COMPLETED");
         System.out.println("========================================================================");
     }
-
+ 
     /**
-     * Warms up Java Virtual Machine by running sorts on small arrays first
+     * Warms up JVM
      */
     private static void warmupJVM() {
         System.out.println("Warming up JVM...");
         for (int i = 0; i < 10; i++) {
-            Integer[] arr1 = generateRandomArray(10000);
-            Integer[] arr2 = Arrays.copyOf(arr1, arr1.length);
-            Integer[] arr3 = Arrays.copyOf(arr1, arr1.length);
-            Integer[] arr4 = Arrays.copyOf(arr1, arr1.length);
+            Integer[] arr = generateRandomArray(10000);
             
-            new Merge().sort(arr1);
-            new MergeBU().sort(arr2);
-            new Heap().sort(arr3);
-            new Quick().sort(arr4);
+            new Merge().sort(Arrays.copyOf(arr, arr.length));
+            new MergeBU().sort(Arrays.copyOf(arr, arr.length));
+            new Heap().sort(Arrays.copyOf(arr, arr.length));
+            new Quick().sort(Arrays.copyOf(arr, arr.length));
         }
         System.out.println("Warmup complete.\n");
     }
     
     /**
-     * Runs basic correctness tests on all implementations
+     * Runs basic correctness tests
      */
     private static void runCorrectnessTests() {
         System.out.println("CORRECTNESS TESTS");
         System.out.println("------------------------------------------------------------------------");
         
-        // Test 1: Small array - Merge (Top-down)
-        Integer[] arr1 = {5, 2, 8, 1, 9, 3, 7, 4, 6};
-        System.out.println("Test 1: Merge Sort (Top-down) - small array");
-        System.out.print("Before: ");
-        printArray(arr1, 9);
-        new Merge().sort(arr1);
-        System.out.print("After:  ");
-        printArray(arr1, 9);
-        System.out.println("Sorted: " + Merge.isSorted(arr1));
-        System.out.println();
+        Integer[] test = {5, 2, 8, 1, 9, 3, 7, 4, 6};
         
-        // Test 2: Small array - MergeBU (Bottom-up)
-        Integer[] arr2 = {5, 2, 8, 1, 9, 3, 7, 4, 6};
-        System.out.println("Test 2: Merge Sort (Bottom-up) - small array");
-        System.out.print("Before: ");
-        printArray(arr2, 9);
-        new MergeBU().sort(arr2);
-        System.out.print("After:  ");
-        printArray(arr2, 9);
-        System.out.println("Sorted: " + MergeBU.isSorted(arr2));
-        System.out.println();
-        
-        // Test 3: Small array - Heap
-        Integer[] arr3 = {5, 2, 8, 1, 9, 3, 7, 4, 6};
-        System.out.println("Test 3: Heap Sort - small array");
-        System.out.print("Before: ");
-        printArray(arr3, 9);
-        new Heap().sort(arr3);
-        System.out.print("After:  ");
-        printArray(arr3, 9);
-        System.out.println("Sorted: " + Heap.isSorted(arr3));
-        System.out.println();
-        
-        // Test 4: Small array - Quick
-        Integer[] arr4 = {5, 2, 8, 1, 9, 3, 7, 4, 6};
-        System.out.println("Test 4: Quick Sort - small array");
-        System.out.print("Before: ");
-        printArray(arr4, 9);
-        new Quick().sort(arr4);
-        System.out.print("After:  ");
-        printArray(arr4, 9);
-        System.out.println("Sorted: " + Quick.isSorted(arr4));
-        System.out.println();
-        
-        // Test 5: String array - Merge
-        String[] arr5 = {"merge", "sort", "algorithm", "top", "down", "recursive"};
-        System.out.println("Test 5: Merge Sort with Strings");
-        System.out.print("Before: ");
-        printArray(arr5, 6);
-        new Merge().sort(arr5);
-        System.out.print("After:  ");
-        printArray(arr5, 6);
-        System.out.println("Sorted: " + Merge.isSorted(arr5));
-        System.out.println();
-        
-        // Test 6: String array - Heap
-        String[] arr6 = {"heap", "sort", "algorithm", "binary", "tree", "structure"};
-        System.out.println("Test 6: Heap Sort with Strings");
-        System.out.print("Before: ");
-        printArray(arr6, 6);
-        new Heap().sort(arr6);
-        System.out.print("After:  ");
-        printArray(arr6, 6);
-        System.out.println("Sorted: " + Heap.isSorted(arr6));
-        System.out.println();
+        // Test each algorithm
+        String[] algorithms = {"Merge", "MergeBU", "Heap", "Quick"};
+        for (String algo : algorithms) {
+            Integer[] arr = Arrays.copyOf(test, test.length);
+            Sort sorter = createSorter(algo);
+            
+            System.out.println("Test: " + algo + " Sort");
+            System.out.print("Before: ");
+            printArray(arr, 9);
+            
+            sorter.sort(arr);
+            
+            System.out.print("After:  ");
+            printArray(arr, 9);
+            System.out.println("Sorted: " + Sort.isSorted(arr));
+            System.out.println("Comparisons: " + sorter.getOperationCount());
+            System.out.println();
+        }
     }
     
     /**
-     * Runs performance comparison tests and generates CSV data in single pass
+     * Runs comprehensive analysis with both timing and operation counting
      */
-    private static void runPerformanceTestsAndGenerateCSV() {
-        System.out.println("PERFORMANCE COMPARISON (" + NUM_TRIALS + " trials with averaging)");
+    private static void runComprehensiveAnalysis() {
+        System.out.println("COMPREHENSIVE PERFORMANCE ANALYSIS (" + NUM_TRIALS + " trials)");
         System.out.println("========================================================================");
         
-        // Array sizes from 1000 to 100000 with smooth granularity
+        // Array sizes from 1000 to 100000
         int[] sizes = {
             1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000,
             15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000,
             60000, 70000, 80000, 90000, 100000
         };
         
-        // Store all results for CSV generation
-        long[][] mergeResults = new long[sizes.length][NUM_TRIALS];
-        long[][] mergeBUResults = new long[sizes.length][NUM_TRIALS];
-        long[][] heapResults = new long[sizes.length][NUM_TRIALS];
-        long[][] quickResults = new long[sizes.length][NUM_TRIALS];
+        // Storage for results
+        long[][] timeResults = new long[4][sizes.length];  // [algorithm][size]
+        long[][] opResults = new long[4][sizes.length];    // [algorithm][size]
         
-        // Run trials for each size
+        String[] algorithms = {"Merge", "MergeBU", "Heap", "Quick"};
+        
+        // Run analysis for each size
         for (int sizeIdx = 0; sizeIdx < sizes.length; sizeIdx++) {
             int size = sizes[sizeIdx];
             
-            System.out.println("\n------------------------------------------------------------------------");
+            System.out.println("\n========================================================================");
             System.out.println("Array Size: " + size + " elements");
-            System.out.println("------------------------------------------------------------------------");
-            System.out.printf("%-10s %-15s %-15s %-15s %-15s%n", 
-                             "Trial", "Merge (ms)", "MergeBU (ms)", "Heap (ms)", "Quick (ms)");
-            System.out.println("------------------------------------------------------------------------");
+            System.out.println("========================================================================");
             
+            // Arrays to store trial results for this size
+            long[][] trialTimes = new long[4][NUM_TRIALS];
+            long[][] trialOps = new long[4][NUM_TRIALS];
+            
+            // Run trials
             for (int trial = 0; trial < NUM_TRIALS; trial++) {
                 // Generate random array for this trial
                 Integer[] original = generateRandomArray(size);
                 
-                // Test Merge (Top-down)
-                Integer[] arr1 = Arrays.copyOf(original, original.length);
-                long mergeTime = measureTime(arr1, "Merge");
-                mergeResults[sizeIdx][trial] = mergeTime;
+                System.out.println("\n--- Trial " + (trial + 1) + " ---");
+                System.out.printf("%-12s %-15s %-20s%n", "Algorithm", "Time (ms)", "Comparisons");
+                System.out.println("------------------------------------------------------------------------");
                 
-                // Test MergeBU (Bottom-up)
-                Integer[] arr2 = Arrays.copyOf(original, original.length);
-                long mergeBUTime = measureTime(arr2, "MergeBU");
-                mergeBUResults[sizeIdx][trial] = mergeBUTime;
-                
-                // Test Heap
-                Integer[] arr3 = Arrays.copyOf(original, original.length);
-                long heapTime = measureTime(arr3, "Heap");
-                heapResults[sizeIdx][trial] = heapTime;
-                
-                // Test Quick
-                Integer[] arr4 = Arrays.copyOf(original, original.length);
-                long quickTime = measureTime(arr4, "Quick");
-                quickResults[sizeIdx][trial] = quickTime;
-                
-                // Verify all are sorted
-                if (!Merge.isSorted(arr1) || !MergeBU.isSorted(arr2) || 
-                    !Heap.isSorted(arr3) || !Quick.isSorted(arr4)) {
-                    System.out.println("ERROR: Array not sorted correctly!");
-                    return;
+                // Test each algorithm
+                for (int algoIdx = 0; algoIdx < algorithms.length; algoIdx++) {
+                    Integer[] arr = Arrays.copyOf(original, original.length);
+                    Sort sorter = createSorter(algorithms[algoIdx]);
+                    
+                    // Measure time
+                    long startTime = System.currentTimeMillis();
+                    sorter.sort(arr);
+                    long endTime = System.currentTimeMillis();
+                    long time = endTime - startTime;
+                    
+                    // Get operation count
+                    long operations = sorter.getOperationCount();
+                    
+                    // Verify sorted
+                    if (!Sort.isSorted(arr)) {
+                        System.out.println("ERROR: " + algorithms[algoIdx] + " did not sort correctly!");
+                        return;
+                    }
+                    
+                    // Store results
+                    trialTimes[algoIdx][trial] = time;
+                    trialOps[algoIdx][trial] = operations;
+                    
+                    System.out.printf("%-12s %-15d %-20d%n", 
+                                     algorithms[algoIdx], time, operations);
                 }
-                
-                // Print trial results
-                System.out.printf("%-10d %-15d %-15d %-15d %-15d%n", 
-                                 trial + 1, mergeTime, mergeBUTime, heapTime, quickTime);
             }
             
-            // Calculate and print averages for this size
-            long mergeAvg = calculateAverage(mergeResults[sizeIdx]);
-            long mergeBUAvg = calculateAverage(mergeBUResults[sizeIdx]);
-            long heapAvg = calculateAverage(heapResults[sizeIdx]);
-            long quickAvg = calculateAverage(quickResults[sizeIdx]);
-            
+            // Calculate and display averages for this size
+            System.out.println("\n========================================================================");
+            System.out.println("AVERAGES for N = " + size);
+            System.out.println("========================================================================");
+            System.out.printf("%-12s %-15s %-20s %-18s%n", 
+                             "Algorithm", "Avg Time (ms)", "Avg Comparisons", "Ops/Element");
             System.out.println("------------------------------------------------------------------------");
-            System.out.printf("%-10s %-15d %-15d %-15d %-15d%n", 
-                             "AVERAGE:", mergeAvg, mergeBUAvg, heapAvg, quickAvg);
+            
+            for (int algoIdx = 0; algoIdx < algorithms.length; algoIdx++) {
+                long avgTime = calculateAverage(trialTimes[algoIdx]);
+                long avgOps = calculateAverage(trialOps[algoIdx]);
+                double opsPerElement = (double) avgOps / size;
+                
+                timeResults[algoIdx][sizeIdx] = avgTime;
+                opResults[algoIdx][sizeIdx] = avgOps;
+                
+                System.out.printf("%-12s %-15d %-20d %-18.2f%n", 
+                                 algorithms[algoIdx], avgTime, avgOps, opsPerElement);
+            }
         }
         
-        // Generate CSV file with averages
-        generateCSVFromResults(sizes, mergeResults, mergeBUResults, heapResults, quickResults);
+        // Generate CSV files
+        generateTimeCSV(sizes, timeResults);
+        generateOperationsCSV(sizes, opResults);
+        generateCombinedReport(sizes, timeResults, opResults);
     }
     
     /**
-     * Generates CSV file from collected results
-     * @param sizes array of test sizes
-     * @param mergeResults results for Merge sort
-     * @param mergeBUResults results for MergeBU sort
-     * @param heapResults results for Heap sort
-     * @param quickResults results for Quick sort
+     * Creates a sorter instance for the given algorithm
      */
-    private static void generateCSVFromResults(int[] sizes, long[][] mergeResults, 
-                                              long[][] mergeBUResults, long[][] heapResults, 
-                                              long[][] quickResults) {
-        System.out.println("\n========================================================================");
-        System.out.println("GENERATING CSV DATA FILE");
-        System.out.println("========================================================================");
-        
+    private static Sort createSorter(String algorithm) {
+        switch (algorithm) {
+            case "Merge": return new Merge();
+            case "MergeBU": return new MergeBU();
+            case "Heap": return new Heap();
+            case "Quick": return new Quick();
+            default: throw new IllegalArgumentException("Unknown algorithm: " + algorithm);
+        }
+    }
+    
+    /**
+     * Generates CSV file with timing data
+     */
+    private static void generateTimeCSV(int[] sizes, long[][] timeResults) {
         try {
-            FileWriter writer = new FileWriter("sorting_performance.csv");
+            FileWriter writer = new FileWriter("sorting_time.csv");
             writer.write("Size,Merge,MergeBU,Heap,Quick\n");
             
             for (int i = 0; i < sizes.length; i++) {
-                long mergeAvg = calculateAverage(mergeResults[i]);
-                long mergeBUAvg = calculateAverage(mergeBUResults[i]);
-                long heapAvg = calculateAverage(heapResults[i]);
-                long quickAvg = calculateAverage(quickResults[i]);
-                
-                writer.write(sizes[i] + "," + mergeAvg + "," + mergeBUAvg + "," + 
-                           heapAvg + "," + quickAvg + "\n");
+                writer.write(sizes[i] + "," + 
+                           timeResults[0][i] + "," + 
+                           timeResults[1][i] + "," + 
+                           timeResults[2][i] + "," + 
+                           timeResults[3][i] + "\n");
             }
             
             writer.close();
-            System.out.println("CSV file generated: sorting_performance.csv");
-            System.out.println("File contains average times from " + NUM_TRIALS + " trials");
-            System.out.println("You can plot this data using Excel, Python, or R.");
-            
+            System.out.println("\n✓ Generated: sorting_time.csv");
         } catch (IOException e) {
-            System.out.println("Error writing CSV file: " + e.getMessage());
+            System.out.println("Error writing time CSV: " + e.getMessage());
         }
     }
     
     /**
-     * Calculates the average of an array of longs
-     * @param values array of values
-     * @return average value
+     * Generates CSV file with operation count data
+     */
+    private static void generateOperationsCSV(int[] sizes, long[][] opResults) {
+        try {
+            FileWriter writer = new FileWriter("sorting_operations.csv");
+            writer.write("Size,Merge,MergeBU,Heap,Quick\n");
+            
+            for (int i = 0; i < sizes.length; i++) {
+                writer.write(sizes[i] + "," + 
+                           opResults[0][i] + "," + 
+                           opResults[1][i] + "," + 
+                           opResults[2][i] + "," + 
+                           opResults[3][i] + "\n");
+            }
+            
+            writer.close();
+            System.out.println("✓ Generated: sorting_operations.csv");
+        } catch (IOException e) {
+            System.out.println("Error writing operations CSV: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Generates combined analysis report
+     */
+    private static void generateCombinedReport(int[] sizes, long[][] timeResults, long[][] opResults) {
+        try {
+            FileWriter writer = new FileWriter("sorting_analysis_report.txt");
+            
+            writer.write("====================================================================\n");
+            writer.write("   COMPREHENSIVE SORTING ALGORITHM ANALYSIS REPORT\n");
+            writer.write("====================================================================\n\n");
+            
+            writer.write("Analysis performed with " + NUM_TRIALS + " trials per array size\n");
+            writer.write("Array sizes tested: " + sizes.length + " different sizes from " + 
+                        sizes[0] + " to " + sizes[sizes.length-1] + " elements\n\n");
+            
+            writer.write("CRITICAL OPERATIONS COUNTED:\n");
+            writer.write("  - Merge/MergeBU: Comparisons during merge\n");
+            writer.write("  - Heap: Comparisons during sink operations\n");
+            writer.write("  - Quick: Comparisons during partition\n\n");
+            
+            writer.write("====================================================================\n");
+            writer.write("DETAILED RESULTS\n");
+            writer.write("====================================================================\n\n");
+            
+            String[] algorithms = {"Merge", "MergeBU", "Heap", "Quick"};
+            
+            for (int i = 0; i < sizes.length; i++) {
+                writer.write(String.format("N = %d elements\n", sizes[i]));
+                writer.write("--------------------------------------------------------------------\n");
+                writer.write(String.format("%-12s %-15s %-20s %-15s%n", 
+                           "Algorithm", "Time (ms)", "Comparisons", "Comp/Element"));
+                writer.write("--------------------------------------------------------------------\n");
+                
+                for (int algoIdx = 0; algoIdx < 4; algoIdx++) {
+                    double compPerElement = (double) opResults[algoIdx][i] / sizes[i];
+                    writer.write(String.format("%-12s %-15d %-20d %-15.2f%n",
+                               algorithms[algoIdx], 
+                               timeResults[algoIdx][i],
+                               opResults[algoIdx][i],
+                               compPerElement));
+                }
+                writer.write("\n");
+            }
+            
+            // Growth analysis
+            writer.write("====================================================================\n");
+            writer.write("GROWTH RATE ANALYSIS (comparing first and last array sizes)\n");
+            writer.write("====================================================================\n\n");
+            
+            int firstIdx = 0;
+            int lastIdx = sizes.length - 1;
+            double sizeRatio = (double) sizes[lastIdx] / sizes[firstIdx];
+            
+            writer.write(String.format("Size increased from %d to %d (%.1fx increase)\n\n", 
+                       sizes[firstIdx], sizes[lastIdx], sizeRatio));
+            
+            writer.write(String.format("%-12s %-20s %-25s%n", 
+                       "Algorithm", "Operations Ratio", "Expected for O(n log n)"));
+            writer.write("--------------------------------------------------------------------\n");
+            
+            double expectedRatio = sizeRatio * (Math.log(sizes[lastIdx]) / Math.log(sizes[firstIdx]));
+            
+            for (int algoIdx = 0; algoIdx < 4; algoIdx++) {
+                double opRatio = (double) opResults[algoIdx][lastIdx] / opResults[algoIdx][firstIdx];
+                writer.write(String.format("%-12s %-20.2f %-25.2f%n",
+                           algorithms[algoIdx], opRatio, expectedRatio));
+            }
+            
+            writer.write("\nNote: All four algorithms should show approximately O(n log n) growth\n");
+            writer.write("Quick sort may vary due to randomization\n");
+            
+            writer.close();
+            System.out.println("✓ Generated: sorting_analysis_report.txt");
+            
+        } catch (IOException e) {
+            System.out.println("Error writing analysis report: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Calculates average of an array
      */
     private static long calculateAverage(long[] values) {
         long sum = 0;
@@ -273,39 +336,7 @@ public class Client {
     }
     
     /**
-     * Measures the execution time of a sorting algorithm
-     * @param arr the array to sort
-     * @param algorithm name of algorithm: "Merge", "MergeBU", "Heap", or "Quick"
-     * @return execution time in milliseconds
-     */
-    private static long measureTime(Integer[] arr, String algorithm) {
-        long startTime = System.currentTimeMillis();
-        
-        switch (algorithm) {
-            case "Merge":
-                new Merge().sort(arr);
-                break;
-            case "MergeBU":
-                new MergeBU().sort(arr);
-                break;
-            case "Heap":
-                new Heap().sort(arr);
-                break;
-            case "Quick":
-                new Quick().sort(arr);
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown algorithm: " + algorithm);
-        }
-        
-        long endTime = System.currentTimeMillis();
-        return endTime - startTime;
-    }
-    
-    /**
-     * Generates a random array of integers
-     * @param size the size of the array
-     * @return array of random integers
+     * Generates random array
      */
     private static Integer[] generateRandomArray(int size) {
         Integer[] arr = new Integer[size];
@@ -317,9 +348,7 @@ public class Client {
     }
     
     /**
-     * Prints an array (or first n elements if array is large)
-     * @param arr the array to print
-     * @param maxElements maximum elements to print
+     * Prints array
      */
     private static void printArray(Comparable[] arr, int maxElements) {
         int limit = Math.min(arr.length, maxElements);
