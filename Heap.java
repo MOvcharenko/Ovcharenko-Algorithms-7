@@ -16,12 +16,16 @@ public class Heap extends Sort {
         }
     }
     
-    private static void sink(Comparable[] a, int k, int N) {
+    private void sink(Comparable[] a, int k, int N) {
         while (2*k + 1 < N) {
             int j = 2*k + 1;
             
+             // DOMINANT OPERATION
             // Find larger child
-            if (j < N - 1 && less(a[j], a[j+1])) j++;
+            if (j < N - 1 && less(a[j], a[j+1])){
+                j++;
+                incrementOperationCounter();
+            } 
             
             // If parent is not less than larger child, heap property satisfied
             if (!less(a[k], a[j])) break;

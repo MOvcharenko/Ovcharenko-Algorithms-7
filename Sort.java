@@ -60,7 +60,7 @@ public abstract class Sort {
     /**
      * Resets the operation counter
      */
-    public void resetCounter() {
+    public void resetOperationCounter() {
         operationCount = 0;
     }
     
@@ -75,7 +75,7 @@ public abstract class Sort {
     /**
      * Increments the operation counter
      */
-    protected void incrementCounter() {
+    protected void incrementOperationCounter() {
         operationCount++;
     }
 }

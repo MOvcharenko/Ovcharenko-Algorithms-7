@@ -143,6 +143,7 @@ public class Client {
                     
                     // Get operation count
                     long operations = sorter.getOperationCount();
+                    sorter.resetOperationCounter();
                     
                     // Verify sorted
                     if (!Sort.isSorted(arr)) {

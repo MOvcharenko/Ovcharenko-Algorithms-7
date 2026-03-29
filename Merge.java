@@ -19,7 +19,7 @@ public class Merge extends Sort {
      * @param lo the lower bound (inclusive)
      * @param hi the upper bound (inclusive)
      */
-    private static void sort(Comparable[] a, int lo, int hi) {
+    private void sort(Comparable[] a, int lo, int hi) {
         // Sort a[lo..hi]
         if (hi <= lo) return;
         
@@ -37,7 +37,7 @@ public class Merge extends Sort {
      * @param mid the end of the first subarray
      * @param hi the end of the second subarray
      */
-    private static void merge(Comparable[] a, int lo, int mid, int hi) {
+    private void merge(Comparable[] a, int lo, int mid, int hi) {
         // Merge a[lo..mid] with a[mid+1..hi]
         int i = lo;
         int j = mid + 1;
@@ -57,9 +57,11 @@ public class Merge extends Sort {
                 // Right half exhausted, take from left
                 a[k] = aux[i++];
             }
+            //DOMINANT OPERATION
             else if (less(aux[j], aux[i])) {
                 // Right element is smaller
                 a[k] = aux[j++];
+                incrementOperationCounter();
             }
             else {
                 // Left element is smaller or equal
