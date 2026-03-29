@@ -1,6 +1,6 @@
 /**
  * Sorting Algorithm Performance Testing Client
- * @author Akinwale Feranmi Philip
+ * @author Maksym Ovcharenko
  * Course: SDT 202 Design and Analysis of Data Structures and Algorithms
  * Due Date: 31st of March
  * Time Spent: 5 hours
